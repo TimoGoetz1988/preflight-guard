@@ -26,12 +26,24 @@ flowchart LR
 - **GoBD:** Nachvollziehbare Ablehnung (`FALSIFIED`) statt stillschweigender Verarbeitung falscher Belege.
 - **Nutzen:** Weniger Incidents und Retests in n8n — typisch **mehrere Stunden/Woche** eingesparte Fehlanalysen im Pilot.
 
-## Lokal
+## Schnellstart
 
 ```bash
-cd /Volumes/EXT_AGI/06_automation/preflight-guard
-uv sync --extra dev
-op run --env-file=../../08_ops/env_refs/local.oprefs -- uv run pytest
+git clone https://github.com/TimoGoetz1988/preflight-guard.git
+cd preflight-guard
+./08_ops/ci/run_pytest_local.sh
+```
+
+Mit 1Password: `op run --env-file=../../08_ops/env_refs/local.oprefs -- uv run pytest`
+
+## Qualitätssicherung
+
+```bash
+/Volumes/EXT_AGI/08_ops/ci/github_lint_and_check.sh --repo preflight-guard
 ```
 
 Secrets: `op://Malt-Prod-KMU/...` — nicht als Klartext in Git.
+
+## Lizenz
+
+MIT — siehe [LICENSE](LICENSE).
