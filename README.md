@@ -1,17 +1,30 @@
 # preflight-guard
 
-Deterministisches Tor vor n8n/LLM: HMAC, Sanitizer, EN-16931-Hilfen (`Decimal`).
+**Geschäftsproblem:** Webhooks und LLM-Ketten nehmen oft **unvalidierte oder manipulierte Payloads** an — das erzeugt Haftungs- und GoBD-Risiken, bevor überhaupt ein Mensch mitbekommt, was in die Buchhaltung fließt.
 
-**Platte:** `/Volumes/EXT_AGI/06_automation/preflight-guard`
+**Lösung:** Ein **deterministisches Sidecar** vor n8n und Runner: HMAC-Prüfung, Sanitizer, EN-16931-Hilfen (`Decimal`), klare Fehlerpfade statt „silent fail“.
 
-## Bezug EXT_AGI
+## Architektur
 
-| Nachbar | Zweck |
-|---------|--------|
-| [`../malt-workflows-boilerplate/shared/`](../malt-workflows-boilerplate/shared/) | Herkunft der Sicherheitslogik |
-| [`../../01_core/stacks/malt-chassis/`](../../01_core/stacks/malt-chassis/) | Lokaler Docker-Lab-Stack |
-| [`../../01_core/stacks/malt-finance/`](../../01_core/stacks/malt-finance/) | Workflow-Runner (nach Guard) |
-| [`../../ext-agi-library/tools/bruno/`](../../ext-agi-library/tools/bruno/) | API-Tests |
+```mermaid
+flowchart LR
+  WH[Webhook / API] --> HMAC[HMAC Verify]
+  HMAC --> SAN[Schema + Sanitizer]
+  SAN -->|OK| N8N[n8n / workflow-runner]
+  SAN -->|FALSIFIED| AUDIT[Audit + Stop]
+```
+
+| Komponente | Zweck |
+| --- | --- |
+| FastAPI-Service | Laufzeit-Gate im Mandanten-Compose |
+| Shared-Module | Gleiche Regeln wie in Malt-Boilerplates |
+| Bruno-Tests | Regression vor Pilot/ERP |
+
+## DSGVO / GoBD · Zeit & Kosten
+
+- **DSGVO:** Keine Roh-PII in Logs; Validierung vor Weitergabe an KI-Knoten.
+- **GoBD:** Nachvollziehbare Ablehnung (`FALSIFIED`) statt stillschweigender Verarbeitung falscher Belege.
+- **Nutzen:** Weniger Incidents und Retests in n8n — typisch **mehrere Stunden/Woche** eingesparte Fehlanalysen im Pilot.
 
 ## Lokal
 
@@ -21,4 +34,4 @@ uv sync --extra dev
 op run --env-file=../../08_ops/env_refs/local.oprefs -- uv run pytest
 ```
 
-Secrets nur via `op://Malt-Prod-KMU/...` in Compose/Template — nicht in diesem Repo als Klartext.
+Secrets: `op://Malt-Prod-KMU/...` — nicht als Klartext in Git.
