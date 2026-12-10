@@ -1,0 +1,5 @@
+pii_redaction: true
+fields:
+  - email
+  - iban
+  - phone
