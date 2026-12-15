@@ -6,6 +6,8 @@
 
 ## Architektur
 
+<a id="architektur"></a>
+
 ```mermaid
 flowchart LR
   WH[Webhook / API] --> HMAC[HMAC Verify]
