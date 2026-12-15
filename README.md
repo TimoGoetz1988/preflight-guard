@@ -1,8 +1,14 @@
-# preflight-guard
+# Sicherheitscheck vor der Cloud
 
-**Geschäftsproblem:** Webhooks und LLM-Ketten nehmen oft **unvalidierte oder manipulierte Payloads** an — das erzeugt Haftungs- und GoBD-Risiken, bevor überhaupt ein Mensch mitbekommt, was in die Buchhaltung fließt.
+> Repo-Name auf GitHub: `preflight-guard` (technisch, Links bleiben stabil)
 
-**Lösung:** Ein **deterministisches Sidecar** vor n8n und Runner: HMAC-Prüfung, Sanitizer, EN-16931-Hilfen (`Decimal`), klare Fehlerpfade statt „silent fail“.
+**Für wen:** Teams, die Automatisierung nutzen und Kundendaten schützen müssen.
+
+**In einem Satz:** Bevor etwas nach außen oder in die Buchhaltung fließt, prüft dieses Tor die Anfrage und filtert persönliche Daten — klare Ablehnung statt stiller Fehler.
+
+**Geschäftsproblem:** Webhooks und KI-Ketten nehmen oft ungeprüfte oder manipulierte Daten an. Das erzeugt Haftungs- und GoBD-Risiken, bevor ein Mensch merkt, was weiterverarbeitet wurde.
+
+**Lösung:** Ein fester Prüfschritt vor n8n und Runner: Signatur-Check, Datenbereinigung, Hilfen für E-Rechnungszahlen, nachvollziehbare Fehlerpfade.
 
 ## Architektur
 
@@ -10,23 +16,23 @@
 
 ```mermaid
 flowchart LR
-  WH[Webhook / API] --> HMAC[HMAC Verify]
-  HMAC --> SAN[Schema + Sanitizer]
-  SAN -->|OK| N8N[n8n / workflow-runner]
-  SAN -->|FALSIFIED| AUDIT[Audit + Stop]
+  WH[Eingang / API] --> HMAC[Signatur prüfen]
+  HMAC --> SAN[Schema + Datenfilter]
+  SAN -->|OK| N8N[Workflow / n8n]
+  SAN -->|abgelehnt| AUDIT[Protokoll + Stopp]
 ```
 
-| Komponente | Zweck |
+| Baustein | Zweck |
 | --- | --- |
-| FastAPI-Service | Laufzeit-Gate im Mandanten-Compose |
-| Shared-Module | Gleiche Regeln wie in Malt-Boilerplates |
-| Bruno-Tests | Regression vor Pilot/ERP |
+| FastAPI-Service | Prüf-Tor im Kunden-Setup |
+| Shared-Module | Dieselben Regeln wie in den KMU-Paketen |
+| Bruno-Tests | Automatische Regression vor dem Pilot |
 
-## DSGVO / GoBD · Zeit & Kosten
+## Datenschutz / GoBD · Zeit & Kosten
 
-- **DSGVO:** Keine Roh-PII in Logs; Validierung vor Weitergabe an KI-Knoten.
-- **GoBD:** Nachvollziehbare Ablehnung (`FALSIFIED`) statt stillschweigender Verarbeitung falscher Belege.
-- **Nutzen:** Weniger Incidents und Retests in n8n — typisch **mehrere Stunden/Woche** eingesparte Fehlanalysen im Pilot.
+- **Datenschutz:** Keine rohen Personendaten in Logs; Prüfung vor Weitergabe an KI.
+- **GoBD:** Ablehnung wird protokolliert (`FALSIFIED`) statt stillschweigender Verarbeitung falscher Belege.
+- **Nutzen:** Weniger Fehlersuche in Workflows — typisch **mehrere Stunden/Woche** weniger Analyse im Pilot.
 
 ## Schnellstart
 
